@@ -20,15 +20,12 @@ packages/web/    — Astro site
 
 Root `go.work` includes `./packages/api`.
 
-## Development
+## Commands
 
-`./dev <db|api|web|all>` is the dev entrypoint:
-- `./dev db` — start Postgres via Docker Compose + run migrations
-- `./dev all` — db, api, and web concurrently
-- `./dev api` — `go run main.go` in packages/api
-- `./dev web` — `bun run dev` (Astro dev server)
-
-## Type generation (tygo)
+- `./dev <db|api|web|all>` — dev entrypoint. `db` starts Postgres (Docker Compose) + runs migrations; `all` runs db+api+web.
+- `bun run types:generate` — tygo: Go types → `packages/types/acled.ts`. Must run before `bun run build` / `bun run dev:web` (they auto-run it). Requires tygo installed (`go install github.com/gzuidhof/tygo@latest`).
+- `bun run queries:generate` (in `packages/data`) — pgtyped: regenerate `queries.queries.ts` + `*.types.ts` from SQL.
+- Migrations: `bun packages/data/migrate.ts up` (or `down`). Custom TS migrator, not a standard tool.
 
 `bun run types:generate` — runs `tygo generate` in `packages/api` → outputs `packages/types/acled.ts`.
 
@@ -50,6 +47,20 @@ Use `bun` to install JavaScript dependencies in packages. Do not use `npm` to ma
 ## Secrets
 
 This repo uses `direnv` which automatically loads environment variables from `.env` when a shell arrives at this directory.
+
+## Coding conventions
+
+- When writing sufficiently complex code, it is helpful to add a brief comment explaining its purpose. Not every change requires a comment.
+- Schema source of truth: `crushingviz.dbml` (dbdiagram.io). Migrations in `packages/data/migrations/` (numbered SQL).
+- Data scripts use `pg` (node-postgres) + pgtyped for type-safe raw SQL. Shared queries in `packages/data/acled/queries.sql` (`:param` syntax); single-use queries inline as `sql` tagged templates (`$param` syntax). `packages/data/db.ts` registers `pg.types.setTypeParser(3802, JSON.parse)` so jsonb parses to objects (pg returns it as a string by default).
+
+## ACLED pipeline (`packages/data/acled/`)
+
+Two processes coordinated via the `async_job` table:
+- `download-weekly-aggregates.ts` — Playwright browser; reuses `.acled-auth.json` session, downloads region `.xlsx` into `downloads/`, records an `acled_weekly_agg_download` job.
+- `ingest-weekly-aggregates.ts` — reads the latest download job, skips unchanged filenames, ingests into Postgres. No network.
+
+`downloads/` and `.acled-auth.json` are gitignored.
 
 ## TODO
 - Tests
