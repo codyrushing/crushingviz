@@ -53,6 +53,7 @@ This repo uses `direnv` which automatically loads environment variables from `.e
 - When writing sufficiently complex code, it is helpful to add a brief comment explaining its purpose. Not every change requires a comment.
 - Schema source of truth: `crushingviz.dbml` (dbdiagram.io). Migrations in `packages/data/migrations/` (numbered SQL).
 - Data scripts use `pg` (node-postgres) + pgtyped for type-safe raw SQL. Shared queries in `packages/data/acled/queries.sql` (`:param` syntax); single-use queries inline as `sql` tagged templates (`$param` syntax). `packages/data/db.ts` registers `pg.types.setTypeParser(3802, JSON.parse)` so jsonb parses to objects (pg returns it as a string by default).
+- Do not write to or modify files named `human.{ext}` (eg. `human.md`). These are intended to be documentation maintained by humans only. You may read these files and reply to the user about them, but do not make any changes to these files.
 
 ## ACLED pipeline (`packages/data/acled/`)
 
