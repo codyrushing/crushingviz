@@ -82,7 +82,6 @@ function loadMigrations(dirPath: string): Migration[] {
       throw new Error(`duplicate migration version ${version}`);
     }
 
-
     const content = readFileSync(join(dirPath, fileName), 'utf8');
 
     if (isUp) {
