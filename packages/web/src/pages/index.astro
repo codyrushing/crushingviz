@@ -1,11 +1,13 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import Card from '../components/Card.astro';
+import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
-import PacificFloodingThumbDark from "../images/pacific-flooding-thumb-dark.png";
-import PacificFloodingThumbLight from "../images/pacific-flooding-thumb-light.png";
-import CovidDashboardThumb from "../images/covid-dashboard-thumb.png";
 import AnimatedBackground from "../components/AnimatedBackground.astro";
+
+const articles = (await getCollection('article')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
 ---
 
 <PageLayout title="Data viz portfolio by Cody Rushing" showFooter={true}>
@@ -34,20 +36,25 @@ import AnimatedBackground from "../components/AnimatedBackground.astro";
       <!-- <h2 class="font-serif text-xl">Projects</h2> -->
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-        <Card href="/pacific-disaster-impact" title="Disaster Impact in the Pacific">
-          <div slot="image" class="aspect-[16/9]">
-            <Image class="dark:hidden w-full h-full object-cover object-top" alt="Disaster Impact in the Pacific" src={PacificFloodingThumbLight} />
-            <Image class="hidden dark:block w-full h-full object-cover object-top" alt="Disaster Impact in the Pacific" src={PacificFloodingThumbDark} />
-          </div>
-          Who is most affected by natural disasters in the Pacific?
-        </Card>
-
-        <Card href="https://observablehq.com/@codyrushing/covid-19-in-the-usa" title="COVID-19 in the USA">
-          <div slot="image">
-            <Image class="w-full h-full object-cover" alt="COVID-19 in the USA" src={CovidDashboardThumb} />
-          </div>
-          Tracking per-state historical patterns during the height of the COVID pandemic.
-        </Card>
+        {articles.map((article) => (
+          <Card href={article.data.externalUrl ?? `/${article.id}`} title={article.data.title}>
+            <div slot="image" class:list={[article.data.imageDark && 'aspect-[16/9]']}>
+              <Image
+                class:list={[article.data.imageDark && 'dark:hidden', 'w-full h-full object-cover', article.data.imageDark && 'object-top']}
+                alt={article.data.title}
+                src={article.data.image}
+              />
+              {article.data.imageDark && (
+                <Image
+                  class="hidden dark:block w-full h-full object-cover object-top"
+                  alt={article.data.title}
+                  src={article.data.imageDark}
+                />
+              )}
+            </div>
+            {article.data.description}
+          </Card>
+        ))}
 
       </div>
     </div>
