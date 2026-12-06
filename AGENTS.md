@@ -58,6 +58,11 @@ Two processes coordinated via the `async_job` table:
 
 `downloads/` and `.acled-auth.json` are gitignored.
 
+## Stacked branches (`gh stack`)
+
+- Branches are managed with GitHub's `gh stack` extension (tracked locally in `.git/gh-stack`, trunk `main`). Run `gh stack view` to see the current chain.
+- To add work to the stack: check out the stack's top branch, commit, then `gh stack add <branch>` (creates the branch from HEAD, or adopts it if it already exists).
+
 ## Quirks
 
 - Data scripts target the Node runtime (Neon Functions / AWS Lambda), so they use `pg` + pgtyped, not `Bun.SQL`. Bun still runs them locally.
