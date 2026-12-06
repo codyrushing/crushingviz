@@ -123,14 +123,11 @@ func (h ACLED) ListWeeklyAgg(w http.ResponseWriter, r *http.Request) {
 // type. Keeping this explicit means changes to a query can't silently reshape
 // the JSON contract (and therefore the TypeScript types generated from it).
 func toWeeklyAggregate(row db.ListACLEDWeeklyAggRow) acled.ACLEDWeeklyAggregate {
-	countryID := int(row.CountryID)
-	admin1ID := int(row.Admin1ID)
-
 	return acled.ACLEDWeeklyAggregate{
 		Week:               row.Week,
 		RegionID:           int(row.RegionID),
-		CountryID:          &countryID,
-		Admin1ID:           &admin1ID,
+		CountryID:          row.CountryID,
+		Admin1ID:           row.Admin1ID,
 		DisorderType:       row.DisorderType,
 		EventType:          row.EventType,
 		SubEventType:       row.SubEventType,

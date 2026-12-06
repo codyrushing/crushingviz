@@ -7,7 +7,9 @@
 --   * Every filter param is an array matched with = ANY(...), so several
 --     values OR together. NULL (not an empty array!) means "don't filter".
 --   * Nullable integer/numeric columns are COALESCEd or cast so generated row
---     structs use plain Go types instead of pgtype wrappers.
+--     structs use plain Go types instead of pgtype wrappers. Nullable int4
+--     foreign keys (country_id, admin1_id) instead map to *int via the
+--     sqlc override in sqlc.yaml, matching the domain types.
 --   * The week range is half-open: [from_week, to_week).
 
 -- name: ListACLEDWeeklyAgg :many
