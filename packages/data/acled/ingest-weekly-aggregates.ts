@@ -244,10 +244,13 @@ function parseRegionFile(filePath: string): {
     const latitude = parseFloat(row['CENTROID_LATITUDE'] ?? '0');
 
     // Required columns: a row is only inserted if all of these are present.
+    // COUNTRY/ADMIN1 are deliberately optional: rows without them are stored
+    // with NULL country_id/admin1_id (allowed by the table's UNIQUE key, which
+    // treats NULLs as distinct). getOrCreateGeographicArea only links a
+    // country/admin1 when the source names one; an admin1 additionally
+    // requires a resolved country as its parent.
     const required: Array<[string, unknown]> = [
       ['WEEK', weekRaw],
-      ['COUNTRY', countryName],
-      ['ADMIN1', admin1Name],
       ['DISORDER_TYPE', disorderType],
       ['EVENT_TYPE', eventType],
       ['POPULATION_EXPOSURE', popExposure],
