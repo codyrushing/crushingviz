@@ -44,8 +44,8 @@ Use `bun` to install JavaScript dependencies in packages. Do not use `npm` to ma
 
 - Postgres 18 via Docker Compose (`compose.yml`).
 - Required env vars: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` (forms `POSTGRES_CONNECTION_STRING`).
-- Migrations: `packages/api/migrate/migrations/` (numbered SQL files). Run via `./dev db` or `cd packages/api/migrate && go run . up`.
-- Schema source of truth: `crushingviz.dbml`. Any changes to database schemas, from migrations or otherwise, should be mirrored in `crushingviz.dbml`.
+- Migrations: `packages/data/migrations/` (numbered SQL files). Run via `./dev db` or `bun packages/data/migrate.ts up|down`.
+- Schema source of truth: `crushingviz.dbml`.
 
 ## Secrets
 
