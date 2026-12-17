@@ -5,10 +5,12 @@ description: Create and manage software tasks for the crushingviz repo in Trello
 
 # Trello Task Manager
 
-Trello is this project's task manager. Track all software work — features, bugs,
-refactors, TODOs, and follow-ups — as cards on the **crushingviz** board via the
-Trello MCP server. Create a card when a task starts, update it as you work, and
-archive or mark it done when it's finished.
+Trello is this project's task manager. Tracked software work — features, bugs,
+refactors, TODOs, and follow-ups — lives as cards on the **crushingviz** board
+via the Trello MCP server. Create a card when the user asks for tracked work
+(or when the `code-change-workflow` skill is invoked), update it as you work, and
+archive or mark it done when it's finished. Do not create a card for every
+routine one-off code change.
 
 ## The board
 

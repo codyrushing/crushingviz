@@ -1,11 +1,16 @@
 ## Task workflow & code changes
 
-This repo uses two skills to structure work:
+By default, just make the change: normal agent judgment, following the coding
+conventions below. Do not create a Trello card, feature branch, or PR for a
+routine one-off request unless the user asks for that.
 
-- **`trello-tasks`** — Trello is the task manager. Track software work as cards on the **crushingviz** board.
-- **`code-change-workflow`** — never commit to `main`; work on a feature branch, one branch per Trello task (stack dependent work with `gh stack`), keep PRs small, and link each PR back to its card.
+Two **opt-in** skills are available for tracked work:
 
-Only trivial, chore-level changes may skip the Trello task; direct `main` commits require explicit user authorization. Load the relevant skill for the full instructions.
+- **`code-change-workflow`** — one branch per Trello card or checklist item, dependent branches stacked with `gh stack`, small PRs, and each PR link added back to its card. Invoke it explicitly: ask for the workflow or mention `@code-change-workflow`.
+- **`trello-tasks`** — how to create and manage cards on the **crushingviz** board when work is tracked in Trello.
+
+Never commit directly to `main` without explicit user authorization; that holds
+whether or not either skill is in use.
 
 ## Monorepo
 

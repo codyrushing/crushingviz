@@ -1,17 +1,39 @@
 ---
 name: Code Change Workflow
-description: How to structure code changes in the crushingviz repo — work on feature branches (never main), map each branch to a Trello card or one of its checklist items, stack dependent branches with gh stack, keep PRs small, and add each PR link to its Trello card.
+description: Opt-in workflow for tracked work in the crushingviz repo — one branch per Trello card or checklist item, dependent branches stacked with gh stack, small PRs, and each PR link added back to its card. Load only when the user explicitly asks for this workflow; ordinary one-off code changes do not use it.
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Code Change Workflow
 
-How to organize work in this repo: plan it against a Trello task, isolate it on a
-feature branch, keep it small, and land it through a pull request. This applies
-to all non-trivial changes. Only trivial, chore-level requests may bypass it.
+How to organize a change the user has asked to track: plan it against a Trello
+task, isolate it on a feature branch, keep it small, and land it through a pull
+request.
+
+## When this applies
+
+This workflow is **opt-in**. Use it only when the user asks for it, for example:
+
+- they name it (`@code-change-workflow`) or ask for
+  "the full workflow", a tracked change, a stacked branch, or a PR;
+- they point at an existing Trello card and ask you to work it through to a PR.
+
+For an ordinary request — "fix this bug", "add this endpoint", "refactor this
+file" — do **not** create a Trello card, a feature branch, or a PR unless the
+user asks. Make the change with normal agent judgment, following the coding
+conventions in `AGENTS.md`.
+
+If a request looks like it should be tracked but the user did not ask for this
+workflow, ask before starting it rather than assuming.
+
+Once invoked, the rules below apply to the work in scope. If the user asked for
+only part of the flow — say, a branch and a PR but no Trello card — do that part
+and skip the rest.
 
 ## The rules
 
-- **Never commit to `main` without explicit user authorization.** `main` is the trunk; all work happens on feature branches by default.
+- **Never commit to `main` without explicit user authorization.** `main` is the trunk; this workflow's work happens on feature branches by default.
 - **All work on a feature branch**, unless the user explicitly authorizes otherwise.
 - **One branch per unit of work.** Each branch resolves exactly one Trello card,
   or one checklist item on that card when the task is big enough to decompose
@@ -130,8 +152,8 @@ committed directly to `main` only when *both* hold:
 2. the user has explicitly authorized committing directly to `main`.
 
 Without that explicit authorization, use a feature branch as usual (and a PR if
-branch protection or CI requires one). When in doubt, treat the change as a real
-task and follow the full flow.
+branch protection or CI requires one). Within an invoked workflow, when in doubt,
+treat the change as a real task and follow the full flow.
 
 ## Checklist
 
