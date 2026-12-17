@@ -239,6 +239,7 @@ dist
 !.env.project
 !.env.vault
 !.envrc
+!.env*.encrypted
 .~lock*
 *.pmtiles
 packages/data/acled/downloads/
