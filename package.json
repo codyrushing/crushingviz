@@ -9,12 +9,12 @@
     "typescript": "^5.0.0"
   },
   "scripts": {
-    "secrets:push:local": "dotenvx encrypt -f .env && cp .env .env.encrypted && dotenvx decrypt -f .env",
-    "secrets:push:prod": "dotenvx encrypt -f .env.prod && cp .env.prod .env.prod.encrypted && dotenvx decrypt -f .env.prod",
-    "secrets:pull:local": "d=$(mktemp -d); cp .env.encrypted \"$d/.env\" && dotenvx decrypt -f \"$d/.env\" -fk .env.keys && cp -f \"$d/.env\" .env; rc=$?; rm -rf \"$d\"; exit $rc",
-    "secrets:pull:prod": "d=$(mktemp -d); cp .env.prod.encrypted \"$d/.env.prod\" && dotenvx decrypt -f \"$d/.env.prod\" -fk .env.keys && cp -f \"$d/.env.prod\" .env.prod; rc=$?; rm -rf \"$d\"; exit $rc",
-    "secrets:pull": "bun run secrets:pull:local; bun run secrets:pull:prod",
-    "secrets:push": "bun run secrets:push:local; bun run secrets:push:prod",
+    "secrets:push:local": "./scripts/secrets.sh push local",
+    "secrets:push:prod": "./scripts/secrets.sh push prod",
+    "secrets:pull:local": "./scripts/secrets.sh pull local",
+    "secrets:pull:prod": "./scripts/secrets.sh pull prod",
+    "secrets:pull": "bun run secrets:pull:local && bun run secrets:pull:prod",
+    "secrets:push": "bun run secrets:push:local && bun run secrets:push:prod",
     "types:generate": "cd packages/api && tygo generate",
     "sql:generate": "cd packages/api && sqlc generate",
     "sql:check": "cd packages/api && sqlc diff",

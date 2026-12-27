@@ -18,6 +18,7 @@
  * only blocks that migration and any after it.
  */
 
+import assert from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -35,23 +36,10 @@ function usage(): never {
   process.exit(1);
 }
 
-// Connection string from POSTGRES_CONNECTION_STRING, or built from the
-// individual POSTGRES_* vars that ./dev checks for, so `./dev db` works
-// without loading .env.
-function connectionString(): string {
-  const connStr = process.env.POSTGRES_CONNECTION_STRING;
-  if (connStr) return connStr;
+const connStr = process.env.POSTGRES_CONNECTION_STRING_DIRECT ?? process.env.POSTGRES_CONNECTION_STRING;
+assert(connStr, `POSTGRES_CONNECTION_STRING or POSTGRES_CONNECTION_STRING_DIRECT required for migrations`);
 
-  const { POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB } = process.env;
-  if (!POSTGRES_USER || !POSTGRES_PASSWORD || !POSTGRES_DB) {
-    throw new Error(
-      'Set POSTGRES_CONNECTION_STRING or POSTGRES_USER/POSTGRES_PASSWORD/POSTGRES_DB',
-    );
-  }
-  return `postgres://${encodeURIComponent(POSTGRES_USER)}:${encodeURIComponent(POSTGRES_PASSWORD)}@localhost:5432/${POSTGRES_DB}`;
-}
-
-const sql = new Bun.SQL(connectionString());
+const sql = new Bun.SQL(connStr);
 
 // Load migrations from SQL files in a directory.
 function loadMigrations(dirPath: string): Migration[] {
