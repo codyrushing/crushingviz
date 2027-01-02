@@ -1,0 +1,11 @@
+.git
+.agents
+.env*
+**/node_modules
+**/dist
+**/.astro
+packages/data/acled/downloads
+packages/data/acled/.acled-auth.json
+# Not needed by the ACLED sync image; keeps the remote build context small.
+packages/data/pacific-dataviz-challenge-2026
+packages/data/analysis

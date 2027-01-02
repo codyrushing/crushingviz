@@ -16,10 +16,10 @@ decide what to process from disk.
 import { chromium, type Browser, type Page } from 'playwright';
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'fs';
 import { writeFile } from 'fs/promises';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { pool } from '../db';
 import { insertAsyncJob } from './queries.queries';
-import { DOWNLOADS_DIR } from './shared';
+import { AUTH_STATE_PATH, DOWNLOADS_DIR } from './shared';
 
 // Environment variables
 const ACLED_EMAIL = process.env.ACLED_EMAIL!;
@@ -28,9 +28,6 @@ const ACLED_PASSWORD = process.env.ACLED_PASSWORD || process.env.ACLED_KEY!;
 if (!ACLED_EMAIL || !ACLED_PASSWORD) {
   throw new Error('ACLED_EMAIL and ACLED_PASSWORD (or ACLED_KEY) environment variables are required');
 }
-
-// Saved browser session so the credential login only runs when this is missing or expired
-const AUTH_STATE_PATH = join(import.meta.dirname, '.acled-auth.json');
 
 // Credential login flow. Only called after a gated page answered non-2xx, so
 // the login page should only be visited when we actually lack access. If it
@@ -70,9 +67,15 @@ async function main() {
     console.log('Starting ACLED weekly aggregates download...');
     const startTime = Date.now();
 
-    // Launch browser (headed so a first-run login / Cloudflare challenge can be handled manually)
+    // Ensure the persistent directories exist before writing auth state or files
+    mkdirSync(DOWNLOADS_DIR, { recursive: true });
+    mkdirSync(dirname(AUTH_STATE_PATH), { recursive: true });
+
+    // Launch browser headed by default so a first-run login / Cloudflare
+    // challenge can be handled manually. On the server, xvfb-run provides a
+    // virtual display; ACLED_HEADLESS=true can opt into headless mode.
     browser = await chromium.launch({
-      headless: false,
+      headless: process.env.ACLED_HEADLESS === 'true',
       args: ['--no-sandbox', '--disable-setuid-sandbox'],
     });
 
@@ -96,9 +99,6 @@ async function main() {
       await context.storageState({ path: AUTH_STATE_PATH });
       loginDone = true;
     };
-
-    // Ensure the downloads directory exists before writing files
-    mkdirSync(DOWNLOADS_DIR, { recursive: true });
 
     // Navigate to download page
     console.log('Navigating to download page...');
@@ -150,8 +150,15 @@ async function main() {
           response = await page.goto(url);
         }
         if (!response.ok()) {
-          // Even after signing in this page stays inaccessible; skip it the
-          // same way a missing download link is skipped.
+          // A freshly created session can briefly still answer 403 for the
+          // first gated page; retry once after a short pause before skipping.
+          console.log(`  Gated page returned ${response.status()} for ${region}; retrying once`);
+          await page.waitForTimeout(2000);
+          response = await page.goto(url);
+        }
+        if (!response.ok()) {
+          // Even after signing in and retrying this page stays inaccessible;
+          // skip it the same way a missing download link is skipped.
           console.warn(`  Gated page returned ${response.status()} for ${region}, skipping`);
           continue;
         }
@@ -199,6 +206,13 @@ async function main() {
     }
 
     console.log(`\nDownload complete: ${savedFiles.length}/${regionLinks.length} file(s) written to ${DOWNLOADS_DIR}`);
+
+    // Persist the browser session even when no login happened this run, so
+    // refreshed cookies carry over to the next scheduled run.
+    if (loginDone || existsSync(AUTH_STATE_PATH)) {
+      await context.storageState({ path: AUTH_STATE_PATH });
+      console.log(`Saved ACLED session state to ${AUTH_STATE_PATH}`);
+    }
 
     // Keep only the latest file per region
     const savedFilenames = new Set(savedFiles.map(f => f.filename));
