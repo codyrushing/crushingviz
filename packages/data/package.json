@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@crushingviz/types": "link:@crushingviz/types",
+    "@crushingviz/types": "workspace:*",
     "@pgtyped/cli": "^2.4.3",
     "@types/node": "latest",
     "@types/pg": "^8.16.0"
@@ -22,7 +22,7 @@
   "scripts": {
     "queries:generate": "pgtyped -c pgtyped.config.cjs",
     "acled_sync_weekly_aggregates:download": "bun run acled/download-weekly-aggregates.ts",
-    "acled_sync_weekly_aggregates:ingest": "bun run ingest-weekly-aggregates.ts",
-    "acled_sync_weekly_aggregates:all": "bun run acled_sync_weekly_aggregates:download; bun run acled_sync_weekly_aggregates:ingest;"
+    "acled_sync_weekly_aggregates:ingest": "bun run acled/ingest-weekly-aggregates.ts",
+    "acled_sync_weekly_aggregates:all": "bun run acled/run-sync.sh"
   }
 }

@@ -20,7 +20,8 @@
     "sql:check": "cd packages/api && sqlc diff",
     "dev:api": "cd packages/api && go run .",
     "dev:web": "bun types:generate && cd packages/web && bun run dev",
-    "build": "bun types:generate && cd packages/web && bun run build"
+    "build": "bun types:generate && cd packages/web && bun run build",
+    "deploy:acled": "./packages/data/acled/deploy.sh"
   },
   "type": "module",
   "workspaces": [

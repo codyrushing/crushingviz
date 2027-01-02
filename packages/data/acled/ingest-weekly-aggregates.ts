@@ -104,12 +104,12 @@ const findGeographicArea = sql<IFindGeographicAreaQuery>`
   SELECT id FROM geographic_area
   WHERE name = $name!
     AND type = $type!
-    AND parent IS NOT DISTINCT FROM $parent
+    AND parent_id IS NOT DISTINCT FROM $parent
   LIMIT 1
 `;
 
 const insertGeographicArea = sql<IInsertGeographicAreaQuery>`
-  INSERT INTO geographic_area (name, type, parent)
+  INSERT INTO geographic_area (name, type, parent_id)
   VALUES ($name!, $type!, $parent)
   RETURNING id
 `;
@@ -218,7 +218,17 @@ function parseRegionFile(filePath: string): {
   rowsSkipped: number;
 } {
   const fileBuffer = readFileSync(filePath);
-  const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
+  // Region files can have ~300k+ rows; dense mode plus skipping unused cell
+  // metadata keeps peak memory well below a 2GB Machine and parses faster.
+  const workbook = XLSX.read(fileBuffer, {
+    type: 'buffer',
+    dense: true,
+    cellFormula: false,
+    cellStyles: false,
+    cellNF: false,
+    cellHTML: false,
+    cellText: false,
+  });
   const sheetName = workbook.SheetNames[0] || "default";
   const worksheet = workbook.Sheets[sheetName];
   if (!worksheet) {
